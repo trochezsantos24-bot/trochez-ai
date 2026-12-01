@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075e54"><title>Trochez AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9f2ef;font-family:system-ui,Arial;display:flex;justify-content:center;min-height:100vh;padding:12px;color:#17332c}
+.app{width:min(100%,480px);height:94vh;min-height:550px;background:white;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 35px #163b3025}
+header{background:#075e54;color:white;padding:16px;display:flex;gap:12px;align-items:center}.logo{background:#d9fdd3;color:#075e54;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;font-size:24px}h1{font-size:19px;margin:0}.sub{font-size:12px;opacity:.85}.tag{margin-left:auto;border:1px solid #ffffff80;border-radius:20px;padding:5px 8px;font-size:10px}
+.chat{flex:1;overflow:auto;background:#edf5f2;padding:14px;display:flex;flex-direction:column;gap:10px}.msg{max-width:86%;padding:10px 12px;border-radius:15px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.bot{background:white;align-self:flex-start;border-top-left-radius:4px}.user{background:#d9fdd3;align-self:flex-end;border-top-right-radius:4px}.quick{display:flex;gap:7px;padding:8px;overflow:auto}.quick button{white-space:nowrap;border:1px solid #c9ded6;background:white;color:#075e54;border-radius:18px;padding:7px 10px}
+form{display:flex;gap:8px;padding:12px;background:#f8fbfa}input{min-width:0;flex:1;border:1px solid #d2dfda;border-radius:24px;padding:12px;font-size:15px}.send{border:0;border-radius:50%;width:44px;background:#075e54;color:white;font-size:19px}footer{text-align:center;color:#7a8983;font-size:10px;padding:6px}.status{font-size:11px;color:#667;margin:0 12px 8px}
+</style></head><body><main class="app">
+<header><div class="logo">🤖</div><div><h1>Trochez AI</h1><div class="sub">Amigable • Divertido • En español</div></div><span class="tag">IA</span></header>
+<section class="chat" id="chat" aria-live="polite"><div class="msg bot">¡Holaaa! 👋😊 Soy Trochez AI. Ahora podemos conversar. ¿Qué te gustaría saber?</div></section>
+<div class="quick"><button data-msg="Cuéntame un chiste">😂 Un chiste</button><button data-msg="¿Qué puedes hacer?">✨ ¿Qué puedes hacer?</button><button data-msg="Dame un consejo">💡 Un consejo</button></div>
+<div class="status" id="status">Conectado al servidor cuando esté publicado.</div>
+<form id="form"><input id="entry" placeholder="Escribe tu mensaje..." autocomplete="off" required><button class="send" aria-label="Enviar">➤</button></form>
+<footer>Trochez AI · Asistente con IA</footer></main>
+<script>
+const chat=document.getElementById('chat'), entry=document.getElementById('entry'), statusEl=document.getElementById('status');
+const history=[];
+function bubble(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight}
+async function send(text){bubble(text,'user');history.push({role:'user',text});entry.value='';statusEl.textContent='Trochez AI está pensando…';
+try{
+ const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-20)})});
+ const d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo conectar');
+ bubble(d.reply,'bot');history.push({role:'model',text:d.reply});statusEl.textContent='Listo para conversar.';
+}catch(e){bubble('No pude responder: '+e.message,'bot');history.pop();statusEl.textContent='Revisa que el servidor esté publicado y la API configurada.'}}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const t=entry.value.trim();if(t)send(t)});
+document.querySelectorAll('[data-msg]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.msg)));
+</script></body></html>
