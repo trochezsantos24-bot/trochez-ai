@@ -1,0 +1,27 @@
+# Trochez AI — versión con Gemini protegida
+
+## Qué incluye
+- Chat web adaptable a Android.
+- Servidor Node.js que llama a Gemini desde el servidor.
+- La clave API se guarda en una variable privada `GEMINI_API_KEY`, nunca en el HTML.
+- Límite básico de solicitudes para reducir abusos.
+
+## Publicación sencilla
+1. Sube esta carpeta a un servicio que ejecute aplicaciones Node.js (por ejemplo, Render o Railway) o a un repositorio privado de GitHub.
+2. Configura el comando de inicio: `npm start`.
+3. En el panel de variables/secretos del servicio, agrega:
+   - Nombre: `GEMINI_API_KEY`
+   - Valor: tu clave NUEVA y privada de Google AI Studio.
+4. No subas el archivo `.env` ni compartas la clave. `.gitignore` excluye `.env`.
+5. Cuando el servicio termine de publicar, abre la URL HTTPS que te dé. Ese será el chat de Trochez AI.
+
+## Prueba local (si tienes computadora)
+- `npm install`
+- Copia `.env.example` a `.env` y coloca la clave nueva dentro.
+- `npm start`
+- Abre `http://localhost:3000`
+
+## Importante
+- Este proyecto NO está conectado a WhatsApp todavía. La conexión requiere WhatsApp Cloud API, un número/cuenta de Meta, un webhook HTTPS público y verificar el webhook.
+- La clave que se compartió en el chat debe considerarse expuesta: revócala y crea otra. No la vuelvas a pegar en chats, código público ni repositorios.
+- Revisa límites, cuotas y posibles costos de Gemini en Google AI Studio.
